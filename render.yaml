@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: veritas-fake-news-detector
+    env: docker
+    plan: free
+    region: oregon
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: PYTHON_VERSION
+        value: 3.11.0

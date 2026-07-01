@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Veritas - Fake News Detection & Explainable NLP</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom Style -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <i class="fa-solid fa-shield-halved logo-icon"></i>
+                <span class="logo-text">Deepak</span>
+            </div>
+            <nav class="sidebar-nav">
+                <button class="nav-btn active" data-tab="predict-tab">
+                    <i class="fa-solid fa-magnifying-glass-chart"></i> Predictor
+                </button>
+                <button class="nav-btn" data-tab="analytics-tab" id="analytics-nav-btn">
+                    <i class="fa-solid fa-chart-line"></i> Analytics
+                </button>
+                <button class="nav-btn" data-tab="history-tab" id="history-nav-btn">
+                    <i class="fa-solid fa-clock-rotate-left"></i> History Log
+                </button>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="system-status">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Models Active</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- HEADER -->
+            <header class="content-header">
+                <div class="header-info">
+                    <h1>Fake News Detection Dashboard</h1>
+                    <p class="subtitle">Multi-Model NLP Classification & Explainable AI Engine</p>
+                </div>
+                <div class="user-profile">
+                    <span class="badge"><i class="fa-solid fa-code-branch"></i> v2.1 (LSTM & BERT)</span>
+                </div>
+            </header>
+
+            <!-- TAB 1: PREDICTOR -->
+            <section id="predict-tab" class="tab-content active">
+                <div class="grid-layout">
+                    <!-- Left: Inputs -->
+                    <div class="panel glass input-panel">
+                        <div class="panel-header">
+                            <h2>Analyze News Article</h2>
+                            <div class="toggle-container">
+                                <span class="toggle-label active" id="text-mode-lbl">Text Input</span>
+                                <label class="switch">
+                                    <input type="checkbox" id="input-mode-toggle">
+                                    <span class="slider round"></span>
+                                </label>
+                                <span class="toggle-label" id="url-mode-lbl">Scrape URL</span>
+                            </div>
+                        </div>
+
+                        <!-- Text Input Form -->
+                        <div id="text-input-container" class="input-container active">
+                            <div class="input-group">
+                                <label for="article-title">Article Title <span
+                                        class="optional">(Optional)</span></label>
+                                <input type="text" id="article-title"
+                                    placeholder="Enter the headline of the article...">
+                            </div>
+                            <div class="input-group">
+                                <label for="article-text">Article Text</label>
+                                <textarea id="article-text"
+                                    placeholder="Paste the news article contents here (minimum 10 words)..."
+                                    rows="12"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- URL Input Form -->
+                        <div id="url-input-container" class="input-container">
+                            <div class="input-group">
+                                <label for="article-url">News Article URL</label>
+                                <div class="url-input-wrapper">
+                                    <i class="fa-solid fa-link url-icon"></i>
+                                    <input type="url" id="article-url"
+                                        placeholder="https://www.reuters.com/world/news-article-example">
+                                </div>
+                                <p class="input-help">Veritas will automatically scrape, clean, and analyze the article
+                                    title and body text.</p>
+                            </div>
+                        </div>
+
+                        <button id="btn-predict" class="btn btn-primary">
+                            <span class="btn-text"><i class="fa-solid fa-wand-magic-sparkles"></i> Predict
+                                Veracity</span>
+                            <span class="spinner hidden"></span>
+                        </button>
+                    </div>
+
+                    <!-- Right: Quick Results Placeholder -->
+                    <div class="panel glass results-panel" id="results-panel">
+                        <div class="placeholder-content">
+                            <i class="fa-solid fa-brain-circuit placeholder-icon"></i>
+                            <h3>Awaiting Input</h3>
+                            <p>Enter text or a URL and run the prediction models to view classification results,
+                                explainable weights, and comparisons.</p>
+                        </div>
+
+                        <!-- Actual Prediction Results (Hidden initially) -->
+                        <div class="prediction-results hidden" id="prediction-results">
+                            <div class="consensus-box" id="consensus-box">
+                                <div class="consensus-header">
+                                    <span class="verdict-label">Consensus Verdict</span>
+                                    <h2 class="verdict-value" id="verdict-value">REAL NEWS</h2>
+                                </div>
+                                <div class="gauge-wrapper">
+                                    <div class="confidence-circle" id="confidence-circle" style="--percent: 85%;">
+                                        <div class="circle-inner">
+                                            <span class="percent-val" id="percent-val">85%</span>
+                                            <span class="percent-lbl">Confidence</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="feedback-widget">
+                                <span class="feedback-question">Was this consensus correct?</span>
+                                <div class="feedback-buttons">
+                                    <button class="feedback-btn btn-correct" id="fb-correct"
+                                        title="Yes, correct classification">
+                                        <i class="fa-regular fa-thumbs-up"></i> Correct
+                                    </button>
+                                    <button class="feedback-btn btn-incorrect" id="fb-incorrect"
+                                        title="No, incorrect classification">
+                                        <i class="fa-regular fa-thumbs-down"></i> Incorrect
+                                    </button>
+                                </div>
+                                <span id="feedback-success-msg" class="feedback-success-msg hidden">Thank you for your
+                                    feedback!</span>
+                            </div>
+
+                            <!-- Models Breakdown -->
+                            <div class="models-grid-title">Individual Model Predictions</div>
+                            <div class="models-grid">
+                                <!-- Card: NB -->
+                                <div class="model-card glass-card" id="card-nb">
+                                    <div class="model-meta">
+                                        <span class="model-name">Naive Bayes</span>
+                                        <span class="model-lbl-val" id="nb-label">REAL</span>
+                                    </div>
+                                    <div class="model-progress-bar">
+                                        <div class="progress" id="nb-progress" style="width: 88%;"></div>
+                                    </div>
+                                    <div class="model-footer">
+                                        <span>Confidence:</span>
+                                        <span class="model-conf-val" id="nb-conf">88%</span>
+                                    </div>
+                                </div>
+                                <!-- Card: LR -->
+                                <div class="model-card glass-card" id="card-lr">
+                                    <div class="model-meta">
+                                        <span class="model-name">Logistic Reg</span>
+                                        <span class="model-lbl-val" id="lr-label">REAL</span>
+                                    </div>
+                                    <div class="model-progress-bar">
+                                        <div class="progress" id="lr-progress" style="width: 92%;"></div>
+                                    </div>
+                                    <div class="model-footer">
+                                        <span>Confidence:</span>
+                                        <span class="model-conf-val" id="lr-conf">92%</span>
+                                    </div>
+                                </div>
+                                <!-- Card: SVM -->
+                                <div class="model-card glass-card" id="card-svm">
+                                    <div class="model-meta">
+                                        <span class="model-name">Linear SVM</span>
+                                        <span class="model-lbl-val" id="svm-label">REAL</span>
+                                    </div>
+                                    <div class="model-progress-bar">
+                                        <div class="progress" id="svm-progress" style="width: 93%;"></div>
+                                    </div>
+                                    <div class="model-footer">
+                                        <span>Confidence:</span>
+                                        <span class="model-conf-val" id="svm-conf">93%</span>
+                                    </div>
+                                </div>
+                                <!-- Card: LSTM -->
+                                <div class="model-card glass-card" id="card-lstm">
+                                    <div class="model-meta">
+                                        <span class="model-name">BiLSTM (Deep)</span>
+                                        <span class="model-lbl-val" id="lstm-label">REAL</span>
+                                    </div>
+                                    <div class="model-progress-bar">
+                                        <div class="progress" id="lstm-progress" style="width: 90%;"></div>
+                                    </div>
+                                    <div class="model-footer">
+                                        <span>Confidence:</span>
+                                        <span class="model-conf-val" id="lstm-conf">90%</span>
+                                    </div>
+                                </div>
+                                <!-- Card: BERT -->
+                                <div class="model-card glass-card" id="card-bert">
+                                    <div class="model-meta">
+                                        <span class="model-name">BERT Transformer</span>
+                                        <span class="model-lbl-val" id="bert-label">REAL</span>
+                                    </div>
+                                    <div class="model-progress-bar">
+                                        <div class="progress" id="bert-progress" style="width: 96%;"></div>
+                                    </div>
+                                    <div class="model-footer">
+                                        <span>Confidence:</span>
+                                        <span class="model-conf-val" id="bert-conf">96.2%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Explainability Section -->
+                <div class="panel glass explain-panel hidden" id="explain-panel">
+                    <div class="panel-header">
+                        <h2>Explainable NLP: Feature Importance Map</h2>
+                        <div class="nlp-legend">
+                            <span class="legend-item"><span class="legend-dot fake"></span> Fake Indicators</span>
+                            <span class="legend-item"><span class="legend-dot real"></span> Real Indicators</span>
+                        </div>
+                    </div>
+                    <p class="explain-intro">Words below are color-coded based on their statistical significance
+                        calculated from TF-IDF feature weights. Green-tinted words correlate strongly with real, factual
+                        reporting; Red-tinted words indicate sensationalized or unreliable reporting patterns. Hover
+                        over highlighted words to see weights.</p>
+                    <div class="highlighted-text-box" id="highlighted-text-box">
+                        <!-- Loaded via JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: ANALYTICS -->
+            <section id="analytics-tab" class="tab-content">
+                <!-- Stat Cards -->
+                <div class="stats-row">
+                    <div class="stat-card glass">
+                        <i class="fa-solid fa-clipboard-check stat-icon purple"></i>
+                        <div class="stat-info">
+                            <span class="stat-label">Total Predictions Logged</span>
+                            <h3 class="stat-value" id="stat-total">0</h3>
+                        </div>
+                    </div>
+                    <div class="stat-card glass">
+                        <i class="fa-solid fa-bullseye stat-icon emerald"></i>
+                        <div class="stat-info">
+                            <span class="stat-label">Model Consensus Precision</span>
+                            <h3 class="stat-value" id="stat-precision">0%</h3>
+                        </div>
+                    </div>
+                    <div class="stat-card glass">
+                        <i class="fa-solid fa-triangle-exclamation stat-icon crimson"></i>
+                        <div class="stat-info">
+                            <span class="stat-label">Fake News Percentage</span>
+                            <h3 class="stat-value" id="stat-fake-percent">0%</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Layout -->
+                <div class="charts-grid">
+                    <!-- Model Performance Comparison -->
+                    <div class="panel glass chart-panel double-width">
+                        <h3>Model Performance Benchmarks</h3>
+                        <div class="chart-container">
+                            <canvas id="chart-models"></canvas>
+                        </div>
+                    </div>
+                    <!-- Distribution Donut -->
+                    <div class="panel glass chart-panel">
+                        <h3>Prediction Distribution</h3>
+                        <div class="chart-container">
+                            <canvas id="chart-distribution"></canvas>
+                        </div>
+                    </div>
+                    <!-- Activity Line -->
+                    <div class="panel glass chart-panel double-width">
+                        <h3>System Usage / Predictions Timeline</h3>
+                        <div class="chart-container">
+                            <canvas id="chart-activity"></canvas>
+                        </div>
+                    </div>
+                    <!-- Top Fake Keywords -->
+                    <div class="panel glass chart-panel">
+                        <h3>Most Frequent Fake Keywords</h3>
+                        <div class="chart-container">
+                            <canvas id="chart-keywords"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: HISTORY -->
+            <section id="history-tab" class="tab-content">
+                <div class="panel glass history-panel">
+                    <div class="panel-header">
+                        <h2>Logged Predictions</h2>
+                        <div class="history-actions">
+                            <div class="search-wrapper">
+                                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                                <input type="text" id="history-search" placeholder="Search saved articles...">
+                            </div>
+                            <button id="btn-clear-history" class="btn btn-secondary btn-danger">
+                                <i class="fa-solid fa-trash-can"></i> Clear Log
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="history-table-container">
+                        <table class="history-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Headline / Snippet</th>
+                                    <th>URL Source</th>
+                                    <th>Consensus Verdict</th>
+                                    <th>Model Spread</th>
+                                    <th>User Rating</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-table-body">
+                                <tr>
+                                    <td colspan="6" class="table-loading">Loading prediction logs...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    <!-- Custom Script -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+
+</html>
